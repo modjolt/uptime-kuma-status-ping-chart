@@ -1,0 +1,417 @@
+diff --git a/db/knex_migrations/2026-09-24-0000-show-ping-chart.js b/db/knex_migrations/2026-09-24-0000-show-ping-chart.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..2c3194bdfc813cd85f8f25e66d0625407230ad46
+--- /dev/null
++++ b/db/knex_migrations/2026-09-24-0000-show-ping-chart.js
+@@ -0,0 +1,13 @@
++exports.up = function (knex) {
++    // Add new column status_page.show_ping_chart
++    return knex.schema.alterTable("status_page", function (table) {
++        table.boolean("show_ping_chart").notNullable().defaultTo(false);
++    });
++};
++
++exports.down = function (knex) {
++    // Drop column status_page.show_ping_chart
++    return knex.schema.alterTable("status_page", function (table) {
++        table.dropColumn("show_ping_chart");
++    });
++};
+diff --git a/server/model/status_page.js b/server/model/status_page.js
+index 66728d39e161698d7fc264fb57b4a2a60372fbd2..9f58fea282dc20678d2ccc4fb6e5ddd8d95fd5a3 100644
+--- a/server/model/status_page.js
++++ b/server/model/status_page.js
+@@ -455,6 +455,7 @@ class StatusPage extends BeanModel {
+             analyticsType: this.analytics_type,
+             showCertificateExpiry: !!this.show_certificate_expiry,
+             showOnlyLastHeartbeat: !!this.show_only_last_heartbeat,
++            showPingChart: !!this.show_ping_chart,
+             rssTitle: this.rss_title,
+         };
+     }
+@@ -482,6 +483,7 @@ class StatusPage extends BeanModel {
+             analyticsType: this.analytics_type,
+             showCertificateExpiry: !!this.show_certificate_expiry,
+             showOnlyLastHeartbeat: !!this.show_only_last_heartbeat,
++            showPingChart: !!this.show_ping_chart,
+             rssTitle: this.rss_title,
+         };
+     }
+diff --git a/server/routers/status-page-router.js b/server/routers/status-page-router.js
+index 4b5ca89fbae16679e29b0a0f3946ffa2bf6276a5..7cb049cb0b60098130abe001575063b231373b7b 100644
+--- a/server/routers/status-page-router.js
++++ b/server/routers/status-page-router.js
+@@ -109,6 +109,64 @@ router.get("/api/status-page/heartbeat/:slug", cache("1 minutes"), async (reques
+     }
+ });
+ 
++/**
++ * Ping chart data of a monitor on a status page, for the "Show Ping Chart" option.
++ * The same data as the dashboard's getMonitorChartData, but only for a monitor that is listed on
++ * this status page, and only while the page has "Show Ping Chart" turned on. Every refusal gives
++ * the same answer, so the endpoint cannot be used to find out about other monitors.
++ * Allowed periods (hours): the ones the chart offers, 3, 6, 24 and 168 ("Recent" uses heartbeats).
++ */
++router.get("/api/status-page/:slug/monitor/:monitorID/chart", cache("1 minutes"), async (request, response) => {
++    allowDevAllOrigin(response);
++
++    try {
++        const slug = request.params.slug.toLowerCase();
++        const period = Number(request.query.hours);
++
++        if (![3, 6, 24, 168].includes(period)) {
++            sendHttpError(response, "Invalid period.");
++            return;
++        }
++
++        const statusPage = await R.findOne("status_page", " slug = ? ", [slug]);
++        const monitorID = /^[1-9][0-9]{0,15}$/.test(request.params.monitorID) ? Number(request.params.monitorID) : null;
++
++        let isOnPage = false;
++        if (statusPage && statusPage.show_ping_chart && monitorID) {
++            isOnPage = !!(await R.getCell(
++                `
++                SELECT monitor_group.monitor_id FROM monitor_group, \`group\`
++                WHERE monitor_group.group_id = \`group\`.id
++                AND public = 1
++                AND \`group\`.status_page_id = ?
++                AND monitor_group.monitor_id = ?
++            `,
++                [statusPage.id, monitorID]
++            ));
++        }
++
++        if (!isOnPage) {
++            sendHttpError(response, "Not Found");
++            return;
++        }
++
++        const uptimeCalculator = await UptimeCalculator.getUptimeCalculator(monitorID);
++        let data;
++        if (period <= 24) {
++            data = uptimeCalculator.getDataArray(period * 60, "minute");
++        } else {
++            data = uptimeCalculator.getDataArray(period, "hour");
++        }
++
++        response.json({
++            ok: true,
++            data,
++        });
++    } catch (error) {
++        sendHttpError(response, error.message);
++    }
++});
++
+ // Status page's manifest.json
+ router.get("/api/status-page/:slug/manifest.json", cache("1440 minutes"), async (request, response) => {
+     allowDevAllOrigin(response);
+diff --git a/server/socket-handlers/status-page-socket-handler.js b/server/socket-handlers/status-page-socket-handler.js
+index e5bd857cf0485f697503ede59b610acdc321ac2a..a87f8883c2bec183149b6e3d3be57420d6a05248 100644
+--- a/server/socket-handlers/status-page-socket-handler.js
++++ b/server/socket-handlers/status-page-socket-handler.js
+@@ -336,6 +336,7 @@ module.exports.statusPageSocketHandler = (socket) => {
+             statusPage.rss_title = config.rssTitle;
+             statusPage.show_only_last_heartbeat = config.showOnlyLastHeartbeat;
+             statusPage.show_certificate_expiry = config.showCertificateExpiry;
++            statusPage.show_ping_chart = !!config.showPingChart;
+             statusPage.modified_date = R.isoDateTime();
+             statusPage.analytics_id = config.analyticsId;
+             statusPage.analytics_script_url = config.analyticsScriptUrl;
+diff --git a/src/components/PingChart.vue b/src/components/PingChart.vue
+index 46fd30a0ae22d934997c4cd11378f65ec8f519e3..1743ffe18d8cd9f8616c5357ae2ea698f0c6db3e 100644
+--- a/src/components/PingChart.vue
++++ b/src/components/PingChart.vue
+@@ -44,6 +44,7 @@ import {
+ } from "chart.js";
+ import "chartjs-adapter-dayjs-4";
+ import { Line } from "vue-chartjs";
++import axios from "axios";
+ import { UP, DOWN, PENDING, MAINTENANCE } from "../util.ts";
+ 
+ Chart.register(
+@@ -67,6 +68,14 @@ export default {
+             type: Number,
+             required: true,
+         },
++        /**
++         * Slug of the public status page showing this chart. When set, the 3h to 1w periods are
++         * loaded from that page's public chart API instead of the logged-in socket.
++         */
++        statusPageSlug: {
++            type: String,
++            default: null,
++        },
+     },
+     data() {
+         return {
+@@ -89,6 +98,13 @@ export default {
+         };
+     },
+     computed: {
++        /**
++         * Where the chosen period is remembered; status pages keep their own
++         * @returns {string} Storage key
++         */
++        chartPeriodKey() {
++            return this.statusPageSlug ? "status-page-chart-period" : "chart-period";
++        },
+         chartOptions() {
+             return {
+                 responsive: true,
+@@ -233,7 +249,7 @@ export default {
+             // eslint-disable-next-line eqeqeq
+             if (newPeriod == "0") {
+                 this.heartbeatList = null;
+-                this.$root.storage()["chart-period"] = newPeriod;
++                this.$root.storage()[this.chartPeriodKey] = newPeriod;
+             } else {
+                 this.loading = true;
+ 
+@@ -245,19 +261,19 @@ export default {
+                     period = 24;
+                 }
+ 
+-                this.$root.getMonitorChartData(this.monitorId, period, (res) => {
++                this.getChartData(period, (res) => {
+                     if (!res.ok) {
+                         this.$root.toastError(res.msg);
+                     } else {
+                         this.chartRawData = res.data;
+-                        this.$root.storage()["chart-period"] = newPeriod;
++                        this.$root.storage()[this.chartPeriodKey] = newPeriod;
+                     }
+                     this.loading = false;
+                 });
+ 
+                 this.chartDataFetchInterval = setInterval(
+                     () => {
+-                        this.$root.getMonitorChartData(this.monitorId, period, (res) => {
++                        this.getChartData(period, (res) => {
+                             if (res.ok) {
+                                 this.chartRawData = res.data;
+                             }
+@@ -270,7 +286,7 @@ export default {
+     },
+     created() {
+         // Load chart period from storage if saved
+-        let period = this.$root.storage()["chart-period"];
++        let period = this.$root.storage()[this.chartPeriodKey];
+         if (period != null) {
+             // Has this ever been not a string?
+             if (typeof period !== "string") {
+@@ -287,6 +303,26 @@ export default {
+         }
+     },
+     methods: {
++        /**
++         * Load the chart data of a period: from the status page's public API on a status page,
++         * otherwise from the logged-in socket
++         * @param {number} period Period in hours
++         * @param {Function} callback Gets { ok, data } or { ok: false, msg }
++         * @returns {void}
++         */
++        getChartData(period, callback) {
++            if (!this.statusPageSlug) {
++                this.$root.getMonitorChartData(this.monitorId, period, callback);
++                return;
++            }
++            axios
++                .get(`/api/status-page/${encodeURIComponent(this.statusPageSlug)}/monitor/${this.monitorId}/chart`, {
++                    params: { hours: period },
++                })
++                .then((res) => callback(res.data))
++                .catch((error) => callback({ ok: false, msg: error.response?.data?.msg || error.message }));
++        },
++
+         // Get color of bar chart for this datapoint
+         getBarColorForDatapoint(datapoint) {
+             if (datapoint.maintenance != null) {
+diff --git a/src/components/PublicGroupList.vue b/src/components/PublicGroupList.vue
+index 6701217e3dc19ce96336d6d8141192c1030776af..5d9dd05d9cd5caeb85be97257f1c63130f0fc7c2 100644
+--- a/src/components/PublicGroupList.vue
++++ b/src/components/PublicGroupList.vue
+@@ -70,6 +70,29 @@
+                                                     data-testid="monitor-settings"
+                                                     @click="$refs.monitorSettingDialog.show(group, monitor)"
+                                                 />
++                                                <button
++                                                    v-if="showPingChart && !editMode"
++                                                    type="button"
++                                                    class="btn btn-link ping-chart-toggle p-0 me-2"
++                                                    :aria-expanded="
++                                                        isPingChartOpen(monitor.element.id) ? 'true' : 'false'
++                                                    "
++                                                    :aria-label="
++                                                        $t(
++                                                            isPingChartOpen(monitor.element.id)
++                                                                ? 'hidePingChartFor'
++                                                                : 'showPingChartFor',
++                                                            [monitor.element.name]
++                                                        )
++                                                    "
++                                                    @click="togglePingChart(monitor.element.id)"
++                                                >
++                                                    <font-awesome-icon
++                                                        icon="chevron-down"
++                                                        class="chevron"
++                                                        :class="{ collapsed: !isPingChartOpen(monitor.element.id) }"
++                                                    />
++                                                </button>
+                                                 <Status
+                                                     v-if="showOnlyLastHeartbeat"
+                                                     :status="statusOfLastHeartbeat(monitor.element.id)"
+@@ -119,6 +142,16 @@
+                                             <HeartbeatBar size="mid" :monitor-id="monitor.element.id" />
+                                         </div>
+                                     </div>
++                                    <!-- Ping chart, mounted only while it is open -->
++                                    <div
++                                        v-if="showPingChart && !editMode && isPingChartOpen(monitor.element.id)"
++                                        class="ping-chart mt-2"
++                                    >
++                                        <PingChart
++                                            :monitor-id="monitor.element.id"
++                                            :status-page-slug="statusPageSlug"
++                                        />
++                                    </div>
+                                 </div>
+                             </template>
+                         </Draggable>
+@@ -131,6 +164,7 @@
+ </template>
+ 
+ <script>
++import { defineAsyncComponent } from "vue";
+ import MonitorSettingDialog from "./MonitorSettingDialog.vue";
+ import Draggable from "vuedraggable";
+ import HeartbeatBar from "./HeartbeatBar.vue";
+@@ -138,6 +172,9 @@ import Uptime from "./Uptime.vue";
+ import Tag from "./Tag.vue";
+ import Status from "./Status.vue";
+ 
++// Loaded on first use, so status pages without the chart do not load the chart library
++const PingChart = defineAsyncComponent(() => import("./PingChart.vue"));
++
+ export default {
+     components: {
+         MonitorSettingDialog,
+@@ -146,6 +183,7 @@ export default {
+         Uptime,
+         Tag,
+         Status,
++        PingChart,
+     },
+     props: {
+         /** Are we in edit mode? */
+@@ -165,9 +203,21 @@ export default {
+         showOnlyLastHeartbeat: {
+             type: Boolean,
+         },
++        /** Can visitors open each monitor's ping chart? */
++        showPingChart: {
++            type: Boolean,
++        },
++        /** Slug of the status page, for its public chart API */
++        statusPageSlug: {
++            type: String,
++            default: null,
++        },
+     },
+     data() {
+-        return {};
++        return {
++            /** Ids of the monitors whose ping chart is open */
++            openPingCharts: [],
++        };
+     },
+     computed: {
+         showGroupDrag() {
+@@ -175,6 +225,29 @@ export default {
+         },
+     },
+     methods: {
++        /**
++         * Open or close the ping chart of a monitor
++         * @param {number} monitorId Id of the monitor
++         * @returns {void}
++         */
++        togglePingChart(monitorId) {
++            const index = this.openPingCharts.indexOf(monitorId);
++            if (index >= 0) {
++                this.openPingCharts.splice(index, 1);
++            } else {
++                this.openPingCharts.push(monitorId);
++            }
++        },
++
++        /**
++         * Is the ping chart of a monitor open?
++         * @param {number} monitorId Id of the monitor
++         * @returns {boolean} Whether it is open
++         */
++        isPingChartOpen(monitorId) {
++            return this.openPingCharts.includes(monitorId);
++        },
++
+         /**
+          * Toggle collapsed state for a group
+          * @param {object} group Group to toggle
+@@ -390,6 +463,10 @@ export default {
+     padding: 2px;
+ }
+ 
++.ping-chart-toggle {
++    line-height: 1;
++}
++
+ .chevron {
+     font-size: 0.8em;
+     color: #bbb;
+diff --git a/src/lang/en.json b/src/lang/en.json
+index bc1ae363bfd0854bf9b87b56f284de434ce09754..4d7229d6c3154277d3e5b624ac79f45f9423b4f2 100644
+--- a/src/lang/en.json
++++ b/src/lang/en.json
+@@ -1145,6 +1145,9 @@
+     "nostrRecipientsHelp": "npub format, one per line",
+     "showCertificateExpiry": "Show Certificate Expiry",
+     "showOnlyLastHeartbeat": "Show Only Last Heartbeat",
++    "showPingChart": "Show Ping Chart",
++    "showPingChartFor": "Show ping chart for {0}",
++    "hidePingChartFor": "Hide ping chart for {0}",
+     "noOrBadCertificate": "No/Bad Certificate",
+     "cacheBusterParam": "Add the {0} parameter",
+     "cacheBusterParamDescription": "Randomly generated parameter to skip caches.",
+diff --git a/src/pages/StatusPage.vue b/src/pages/StatusPage.vue
+index d310ca1838504216399a72d7f0f419ca4fb22008..207ec556dd2e5d7d60e83979b0d313efcc1c428c 100644
+--- a/src/pages/StatusPage.vue
++++ b/src/pages/StatusPage.vue
+@@ -114,6 +114,19 @@
+                     </label>
+                 </div>
+ 
++                <!-- Show Ping Chart -->
++                <div class="my-3 form-check form-switch">
++                    <input
++                        id="show-ping-chart"
++                        v-model="config.showPingChart"
++                        class="form-check-input"
++                        type="checkbox"
++                    />
++                    <label class="form-check-label" for="show-ping-chart">
++                        {{ $t("showPingChart") }}
++                    </label>
++                </div>
++
+                 <!-- Domain Name List -->
+                 <div class="my-3">
+                     <label class="form-label">
+@@ -494,6 +507,8 @@
+                     :show-tags="config.showTags"
+                     :show-certificate-expiry="config.showCertificateExpiry"
+                     :show-only-last-heartbeat="config.showOnlyLastHeartbeat"
++                    :show-ping-chart="config.showPingChart"
++                    :status-page-slug="slug"
+                 />
+             </div>
+ 

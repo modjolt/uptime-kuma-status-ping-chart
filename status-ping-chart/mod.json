@@ -1,0 +1,70 @@
+{
+  "apexMod": 2,
+  "minEngine": "0.1.0",
+  "madeWith": "0.3.0-rc.23",
+  "id": "status-ping-chart",
+  "title": "Show each monitor's ping chart on Uptime Kuma status pages (opt-in per page)",
+  "author": "ModJolt",
+  "app": "louislam/uptime-kuma",
+  "upstream": "https://github.com/louislam/uptime-kuma.git",
+  "base": {
+    "ref": "2.5.13",
+    "sha": "949f45d0deb5a2d16631e8b4cf1c3e0ac25a8b05"
+  },
+  "requires": [],
+  "checks": [
+    {
+      "name": "chart-shown",
+      "run": "node \"$MODJOLT_CHECKS/kuma.mjs\" chart"
+    },
+    {
+      "name": "chart-api-private",
+      "run": "node \"$MODJOLT_CHECKS/kuma.mjs\" private"
+    },
+    {
+      "name": "stock-unchanged",
+      "run": "node \"$MODJOLT_CHECKS/kuma.mjs\" unchanged"
+    }
+  ],
+  "files": [
+    "db/knex_migrations/2026-09-24-0000-show-ping-chart.js",
+    "server/model/status_page.js",
+    "server/routers/status-page-router.js",
+    "server/socket-handlers/status-page-socket-handler.js",
+    "src/components/PingChart.vue",
+    "src/components/PublicGroupList.vue",
+    "src/lang/en.json",
+    "src/pages/StatusPage.vue"
+  ],
+  "guards": [
+    "stock-unchanged"
+  ],
+  "evidence": {
+    "state": "verified",
+    "proven": [
+      "chart-shown",
+      "chart-api-private"
+    ],
+    "guards": [
+      "stock-unchanged"
+    ],
+    "on": {
+      "version": "2.5.13",
+      "commit": "949f45d0deb5a2d16631e8b4cf1c3e0ac25a8b05",
+      "os": "darwin-arm64",
+      "node": "22.22.1",
+      "date": "2026-12-12"
+    }
+  },
+  "setup": {
+    "install": "npm ci",
+    "test": "TEST_BACKEND=1 node --test --test-reporter=spec test/backend-test/test-status-page.js test/backend-test/test-uptime-calculator.js test/backend-test/test-ping-chart.js test/backend-test/test-response-cache.js test/backend-test/check-translations.test.js",
+    "hints": [
+      "package.json has a build script (vite build --config ./config/vite.config.js). If the app must be built before it runs: modjolt config build \"npm run build\"",
+      "the test script chains several suites with &&; a failure in the first hides the rest. Consider: modjolt config test \"<suite one>; <suite two>\""
+    ],
+    "run": "node_modules/.bin/vite build --config ./config/vite.config.js --logLevel warn && node server/server.js --host=127.0.0.1 --port=3401",
+    "build": "node_modules/.bin/vite build --config ./config/vite.config.js --outDir \"$MODJOLT_BUILD/dist\" --emptyOutDir --logLevel warn"
+  },
+  "hash": "2fc96b7524bb76b8c782057500499e8664e8ebc032e6db4def27485e99e99b58"
+}
