@@ -1,0 +1,32 @@
+# Uptime Kuma: ping charts on status pages
+
+> **Official ModJolt catalog mod.**
+
+An opt-in **Show Ping Chart** switch for [Uptime Kuma](https://github.com/louislam/uptime-kuma) **2.5.13** status pages: visitors can open each monitor's response-time chart (Recent, 3h, 6h, 24h, 1w), the same chart the dashboard shows.
+
+![Public Uptime Kuma status page with the ping chart of the Checkout monitor opened under its row (demo data)](images/chart-recent.png)
+
+## Try this mod
+
+Paste this into Claude Code on your Mac:
+
+```text
+Give me louislam/uptime-kuma with this exact mod: https://github.com/modjolt/uptime-kuma-status-ping-chart/tree/c6bb68c8d55395ac972d607ad12fd17b2f67845e/status-ping-chart and nothing else. If ModJolt is not installed, get it only from its official release https://github.com/modjolt/modjolt/releases/tag/v0.3.0-rc.23 and, before installing, verify the release and asset attestations with gh and check that the archive's SHA-256 is d61b5f0a4ea73868d3a0e43f57cf1e1f7023357aa31bf9c51152476cabd07a4c. Use a fresh copy of the Uptime Kuma version the mod names. Show me what the mods change and stop for my own approval before any third-party code runs. Then open the working app. Stop if any verification fails.
+```
+
+This link is pinned to one exact version (commit `c6bb68c8d55395ac972d607ad12fd17b2f67845e`); this page can change, the pinned files can't.
+
+**Before you paste it:**
+- Check that the ModJolt link in it really is `github.com/modjolt/modjolt`. An attestation shows the file came from that release; it doesn't make the code safe.
+- It needs Claude Code on an Apple-silicon Mac, Node.js 22, git, the GitHub CLI (`gh`) signed in to any GitHub account (to verify the release), Google Chrome and a few GB free ([full list](https://github.com/modjolt/modjolt/blob/main/docs/QUICKSTART.md)).
+- Use a test setup: the customised app runs with your own rights, and undo restores code, not data.
+
+**What it does and doesn't do:** Off by default, per status page; with it off the page is exactly as before (checked against stock). When on, each monitor row gets a chevron that opens the chart under that row; the chart code loads only when opened. Longer periods come from a new public endpoint that answers only for monitors listed on that page and only while its switch is on; every other request gets the same 404, and answers carry no names, URLs, messages or tokens (checked). With the switch on, up to a week of aggregated response times of that page's monitors is public: decide per page. Adds a database column (`status_page.show_ping_chart`). English labels only; phone layouts not checked separately. Verified on 2.5.13 run from source only, not the Docker image or the 3.0 betas. It answers [uptime-kuma#637](https://github.com/louislam/uptime-kuma/issues/637); the upstream path is draft PR [#7905](https://github.com/louislam/uptime-kuma/pull/7905) by joao-petry, whose design it follows.
+
+**[What it changes, its checks and evidence →](status-ping-chart/README.md)** · Problems with this mod: open an issue here (no tokens, private URLs or credentials). ModJolt itself: [its repository](https://github.com/modjolt/modjolt).
+
+Made with [ModJolt](https://github.com/modjolt/modjolt): *Don't rebuild it. Make it yours.* Independent mod, not endorsed by the Uptime Kuma project; the code change follows Uptime Kuma's MIT licence ([UPSTREAM-LICENSE](status-ping-chart/UPSTREAM-LICENSE)); this repository's own files (checks, docs) are MIT ([LICENSE](LICENSE)).
+
+---
+
+**[More mods in the ModJolt catalog →](https://github.com/modjolt/modjolt#the-catalog)** · **[Make your own →](https://github.com/modjolt/modjolt#make-your-own)**
