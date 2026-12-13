@@ -8,11 +8,11 @@ An opt-in **Show Ping Chart** switch for [Uptime Kuma](https://github.com/louisl
 
 ## Try this mod
 
-**Where it works** (ModJolt 0.4.0-rc.1, adding this mod as someone else's code):
+**Where it works** (ModJolt 0.4.0-rc.2, adding this mod as someone else's code):
 
 | System | This mod | How we know |
 |---|---|---|
-| macOS (Apple silicon) | Not supported in 0.4.0-rc.1 | Its checks drive a browser, and on macOS ModJolt starts no browser for someone else's code. After your approval the import stops with the reason; `modjolt abort` leaves the mod out. |
+| macOS (Apple silicon) | Not supported in 0.4.0-rc.2 | Its checks drive a browser, and on macOS ModJolt starts no browser for someone else's code. After your approval the import stops with the reason; `modjolt abort` leaves the mod out. |
 | Linux | Not yet verified | This mod's checks have not been run on Linux yet. |
 
 Build notes: Node.js 22. Builds the app before its checks.
@@ -20,7 +20,7 @@ Build notes: Node.js 22. Builds the app before its checks.
 For Linux: paste this into Claude Code on a Linux machine. This mod is not yet verified on Linux; browser checks of someone else's mods are verified there only in the maintainers' virtual machines, never on real hardware. On a Mac it stops after your approval (see above).
 
 ```text
-Give me louislam/uptime-kuma with this exact mod: https://github.com/modjolt/uptime-kuma-status-ping-chart/tree/c6bb68c8d55395ac972d607ad12fd17b2f67845e/status-ping-chart and nothing else. If ModJolt is not installed, get it only from its official release https://github.com/modjolt/modjolt/releases/tag/v0.4.0-rc.1 and, before installing, verify the release and asset attestations with gh and check that the archive's SHA-256 is ce634a1ccf8fe24f611f7719ccd7f0e2aaa92688e7106f193592376042c61cb3. Use a fresh copy of the Uptime Kuma version the mod names. Show me what the mods change and stop for my own approval before any third-party code runs. Then open the working app. Stop if any verification fails.
+Give me louislam/uptime-kuma with this exact mod: https://github.com/modjolt/uptime-kuma-status-ping-chart/tree/c6bb68c8d55395ac972d607ad12fd17b2f67845e/status-ping-chart and nothing else. If ModJolt is not installed, get it only from its official release https://github.com/modjolt/modjolt/releases/tag/v0.4.0-rc.2 and, before installing, verify the release and asset attestations with gh and check that the archive's SHA-256 is 09773da947a08d640c4d4aff7e0b2ada770cc4765cc15750557ea306b13207db. Use a fresh copy of the Uptime Kuma version the mod names. Show me what the mods change and stop for my own approval before any third-party code runs. Then open the working app. Stop if any verification fails.
 ```
 
 This link is pinned to one exact version (commit `c6bb68c8d55395ac972d607ad12fd17b2f67845e`); this page can change, the pinned files can't.
