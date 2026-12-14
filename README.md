@@ -1,45 +1,52 @@
 # Uptime Kuma: ping charts on status pages
 
-> **Official ModJolt catalog mod.**
+<!-- modjolt:generated start -->
+<img src="images/modjolt-mark.png" alt="ModJolt" width="160">
 
-An opt-in **Show Ping Chart** switch for [Uptime Kuma](https://github.com/louislam/uptime-kuma) **2.5.13** status pages: visitors can open each monitor's response-time chart (Recent, 3h, 6h, 24h, 1w), the same chart the dashboard shows.
+**Official ModJolt mod.** Not endorsed by the Uptime Kuma project.
+
+**Not a Mac install.** The app runs on Linux. The checks ran in a Debian virtual machine, not on hardware. Needs a C/C++ compiler and Python 3 for its native sqlite3 build (Debian/Ubuntu: `sudo apt install build-essential python3`); without one the install stops.
 
 ![Public Uptime Kuma status page with the ping chart of the Checkout monitor opened under its row (demo data)](images/chart-recent.png)
 
-## Try this mod
+An opt-in **Show Ping Chart** switch for [Uptime Kuma](https://github.com/louislam/uptime-kuma) **2.5.13** status pages: visitors can open each monitor's response-time chart (Recent, 3h, 6h, 24h, 1w), the same chart the dashboard shows.
 
-**Where it works** (ModJolt 0.4.0-rc.4, adding this mod as someone else's code):
+## Install
 
-| System | This mod | How we know |
-|---|---|---|
-| macOS (Apple silicon) | Not supported natively on macOS | Its checks drive a browser, and on macOS ModJolt starts no browser for someone else's code. After your approval the import stops with the reason; `modjolt abort` leaves the mod out. |
-| Linux | Verified | In a Debian 13 virtual machine by the maintainers: not on real hardware, not in a desktop session. |
+**1.** Once, in Claude Code:
 
-Build notes: Node.js 22. Builds the app before its checks. Needs a C/C++ compiler and Python 3 for its native sqlite3 build (Debian/Ubuntu: `sudo apt install build-essential python3`); without one the install stops.
+```text
+/plugin install modjolt --marketplace modjolt/modjolt
+```
 
-**1. Install ModJolt in Claude Code** (once): `/plugin install modjolt --marketplace modjolt/modjolt`. One plugin brings the skill and the `modjolt` command, pinned to the current release.
-
-**2.** For Linux: paste this into Claude Code on a Linux machine. It was verified in the maintainers' Debian 13 virtual machine only, never on real hardware. On a Mac it stops after your approval (see above).
+**2.** On Linux, paste. On a Mac, this does not produce a running app.
 
 ```text
 Give me louislam/uptime-kuma with this exact mod: https://github.com/modjolt/uptime-kuma-status-ping-chart/tree/c6bb68c8d55395ac972d607ad12fd17b2f67845e/status-ping-chart and nothing else. Use ModJolt from its Claude Code plugin; if ModJolt is not installed, stop and ask me to run /plugin install modjolt --marketplace modjolt/modjolt first. Use a fresh copy of the uptime-kuma version the mod names. Show me what the mod changes and stop for my own approval before any third-party code runs. Then open the working app.
 ```
 
-This link is pinned to one exact version (commit `c6bb68c8d55395ac972d607ad12fd17b2f67845e`); this page can change, the pinned files can't.
+Nothing from the mod runs until you approve it in your own terminal. The link is pinned to commit `c6bb68c8d55395ac972d607ad12fd17b2f67845e`.
 
-**Before you paste it:**
-- Check that the ModJolt link in it really is `github.com/modjolt/modjolt`. An attestation shows the file came from that release; it doesn't make the code safe.
-- It needs Claude Code on macOS (Apple silicon) or Linux ([see PLATFORMS](https://github.com/modjolt/modjolt/blob/main/docs/PLATFORMS.md)), Node.js 22, git, on Linux also bubblewrap and Chromium from the distribution (not a snap), and a few GB free ([full list](https://github.com/modjolt/modjolt/blob/main/docs/QUICKSTART.md)).
-- Use a test setup: the customised app runs with your own rights, and undo restores code, not data.
+## What it does and does not do
 
-**What it does and doesn't do:** Off by default, per status page; with it off the page is exactly as before (checked against stock). When on, each monitor row gets a chevron that opens the chart under that row; the chart code loads only when opened. Longer periods come from a new public endpoint that answers only for monitors listed on that page and only while its switch is on; every other request gets the same 404, and answers carry no names, URLs, messages or tokens (checked). With the switch on, up to a week of aggregated response times of that page's monitors is public: decide per page. Adds a database column (`status_page.show_ping_chart`). English labels only; phone layouts not checked separately. Verified on 2.5.13 run from source only, not the Docker image or the 3.0 betas. It answers [uptime-kuma#637](https://github.com/louislam/uptime-kuma/issues/637); the upstream path is draft PR [#7905](https://github.com/louislam/uptime-kuma/pull/7905) by joao-petry, whose design it follows.
+Off by default, per status page; with it off the page is exactly as before (checked against stock). When on, each monitor row gets a chevron that opens the chart under that row; the chart code loads only when opened. Longer periods come from a new public endpoint that answers only for monitors listed on that page and only while its switch is on; every other request gets the same 404, and answers carry no names, URLs, messages or tokens (checked). With the switch on, up to a week of aggregated response times of that page's monitors is public: decide per page. Adds a database column (`status_page.show_ping_chart`). English labels only; phone layouts not checked separately. Verified on 2.5.13 run from source only, not the Docker image or the 3.0 betas. It answers [uptime-kuma#637](https://github.com/louislam/uptime-kuma/issues/637); the upstream path is draft PR [#7905](https://github.com/louislam/uptime-kuma/pull/7905) by joao-petry, whose design it follows.
 
-**[What it changes, its checks and evidence →](status-ping-chart/README.md)** · **Did it work for you? [Tell us](https://github.com/modjolt/modjolt/issues/new?template=it-worked.yml&title=Worked%3A%20modjolt/uptime-kuma-status-ping-chart%20on%20%3Csystem%3E)** (two minutes, optional) · Problems with this mod: open an issue here (no tokens, private URLs or credentials). ModJolt itself: [its repository](https://github.com/modjolt/modjolt).
+**Create.** Ask Claude to extend this mod and keep these checks. That stays on your machine until you share it.
 
-Made with [ModJolt](https://github.com/modjolt/modjolt), vibe modding: *Make the feature. Keep the change. Share the feature, not the fork.* Independent mod, not endorsed by the Uptime Kuma project; the code change follows Uptime Kuma's MIT licence ([UPSTREAM-LICENSE](status-ping-chart/UPSTREAM-LICENSE)); this repository's own files (checks, docs) are MIT ([LICENSE](LICENSE)).
+**Share.** A mod you publish is a community mod under your name. It is not an official ModJolt mod.
 
----
+## Checks and the tested code
 
-**This is a ModJolt mod:** one feature for your own copy of Uptime Kuma, with the checks that show it works and the exact version it was built on. [ModJolt](https://github.com/modjolt/modjolt) brings game-style modding to the open-source apps you use every day, powered by AI: create features, install and combine other people's mods, share your own, and keep them working as the app evolves.
+| | Application runtime | Check record |
+|---|---|---|
+| macOS | Not supported. | Not recorded. Not run in the Mac Linux VM either. |
+| Linux | The app runs on Linux. | 2026-12-13, Debian 13 virtual machine, not hardware, with ModJolt 0.4.0-rc.3. Code: Uptime Kuma 2.5.13, mod tree `c6bb68c8d55395ac972d607ad12fd17b2f67845e`. Evidence: `status-ping-chart/images/chart-recent.png` in that tree. Checks: `chart-shown`, `chart-api-private` and `stock-unchanged`. |
 
-**[More mods in the catalog →](https://github.com/modjolt/modjolt#the-catalog)** · **[Make your own →](https://github.com/modjolt/modjolt#what-would-you-change)** · *Make the feature. Keep the change.*
+Checked with Node.js 22. Builds the app before its checks. Needs a C/C++ compiler and Python 3 for its native sqlite3 build (Debian/Ubuntu: `sudo apt install build-essential python3`); without one the install stops.
+
+## Licence
+
+Independent mod, not endorsed by the Uptime Kuma project; the code change follows Uptime Kuma's MIT licence ([UPSTREAM-LICENSE](status-ping-chart/UPSTREAM-LICENSE)); this repository's own files (checks, docs) are MIT ([LICENSE](LICENSE)).
+
+Made with [ModJolt](https://github.com/modjolt/modjolt). Make the feature. Keep the change. Share the feature, not the fork.
+<!-- modjolt:generated end -->
