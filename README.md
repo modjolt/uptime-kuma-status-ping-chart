@@ -15,7 +15,7 @@ An opt-in **Show Ping Chart** switch for [Uptime Kuma](https://github.com/louisl
 | macOS (Apple silicon) | Not supported in 0.4.0-rc.3 | Its checks drive a browser, and on macOS ModJolt starts no browser for someone else's code. After your approval the import stops with the reason; `modjolt abort` leaves the mod out. |
 | Linux | Verified | In a Debian 13 virtual machine by the maintainers: not on real hardware, not in a desktop session. |
 
-Build notes: Node.js 22. Builds the app before its checks.
+Build notes: Node.js 22. Builds the app before its checks. Needs a C/C++ compiler and Python 3 for its native sqlite3 build (Debian/Ubuntu: `sudo apt install build-essential python3`); without one the install stops.
 
 For Linux: paste this into Claude Code on a Linux machine. It was verified in the maintainers' Debian 13 virtual machine only, never on real hardware. On a Mac it stops after your approval (see above).
 
