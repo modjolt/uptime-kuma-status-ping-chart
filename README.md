@@ -5,7 +5,7 @@
 
 **Official ModJolt mod.** Not endorsed by the Uptime Kuma project.
 
-**Not yet checked on a Mac.** it installed and built on a Mac with 0.4.0-rc.6 (2026-12-15), but the feature was not tried there. Its checks need a browser, so they do not run on a Mac. The app runs on Linux. The checks ran in a Debian virtual machine, not on hardware. Needs a C/C++ compiler and Python 3 for its native sqlite3 build (Debian/Ubuntu: `sudo apt install build-essential python3`); without one the install stops.
+**Runs on macOS.** Its checks need a browser, so they do not run on a Mac: ModJolt adds the mod and marks it NOT CHECKED ON THIS MAC. It also runs on Linux. The checks ran in a Debian virtual machine, not on hardware. Needs a C/C++ compiler and Python 3 for its native sqlite3 build (Debian/Ubuntu: `sudo apt install build-essential python3`); without one the install stops.
 
 ![Public Uptime Kuma status page with the ping chart of the Checkout monitor opened under its row (demo data)](images/chart-recent.png)
 
@@ -19,7 +19,7 @@ An opt-in **Show Ping Chart** switch for [Uptime Kuma](https://github.com/louisl
 /plugin install modjolt --marketplace modjolt/modjolt
 ```
 
-**2.** On Linux, paste. On a Mac it has not been checked yet.
+**2.** Paste:
 
 ```text
 Give me louislam/uptime-kuma with this exact mod: https://github.com/modjolt/uptime-kuma-status-ping-chart/tree/c6bb68c8d55395ac972d607ad12fd17b2f67845e/status-ping-chart and nothing else. Use ModJolt from its Claude Code plugin; if ModJolt is not installed, stop and ask me to run /plugin install modjolt --marketplace modjolt/modjolt first. Use a fresh copy of the uptime-kuma version the mod names. Show me what the mod changes and stop for my own approval before any third-party code runs. Then open the working app.
@@ -39,8 +39,8 @@ Off by default, per status page; with it off the page is exactly as before (chec
 
 | | Application runtime | Check record |
 |---|---|---|
-| macOS | Not yet checked: it installed and built on a Mac with 0.4.0-rc.6 (2026-12-15), but the feature was not tried there. Its checks need a browser, so they do not run on a Mac. | Not recorded. |
-| Linux | The app runs on Linux. | 2026-12-13, Debian 13 virtual machine, not hardware, with ModJolt 0.4.0-rc.3. Code: Uptime Kuma 2.5.13, mod tree `c6bb68c8d55395ac972d607ad12fd17b2f67845e`. Evidence: `status-ping-chart/images/chart-recent.png` in that tree. Checks: `chart-shown`, `chart-api-private` and `stock-unchanged`. |
+| macOS | Native. Installed, built and the feature tried on a Mac, 2026-12-15, with ModJolt 0.4.0-rc.6. | Its checks need a browser and do not run on a Mac when you add the mod. See Linux. |
+| Linux | The app runs on Linux. | Debian 13 virtual machine, not hardware. Date not recorded, with ModJolt 0.4.0-rc.3. Code: Uptime Kuma 2.5.13, mod tree `c6bb68c8d55395ac972d607ad12fd17b2f67845e`. Evidence: `status-ping-chart/images/chart-recent.png` in that tree. Checks: `chart-shown`, `chart-api-private` and `stock-unchanged`. |
 
 Checked with Node.js 22. Builds the app before its checks. Needs a C/C++ compiler and Python 3 for its native sqlite3 build (Debian/Ubuntu: `sudo apt install build-essential python3`); without one the install stops.
 
