@@ -5,8 +5,6 @@
 
 **Official ModJolt mod.** Not endorsed by the Uptime Kuma project.
 
-**Runs on macOS.** Its checks need a browser, so they do not run on a Mac: ModJolt adds the mod and marks it NOT CHECKED ON THIS MAC. It also runs on Linux. Checked on Debian, in a virtual machine. Needs a C/C++ compiler and Python 3 for its native sqlite3 build (Debian/Ubuntu: `sudo apt install build-essential python3`); without one the install stops.
-
 ![Public Uptime Kuma status page with the ping chart of the Checkout monitor opened under its row (demo data)](images/chart-recent.png)
 
 An opt-in **Show Ping Chart** switch for [Uptime Kuma](https://github.com/louislam/uptime-kuma) **2.5.13** status pages: visitors can open each monitor's response-time chart (Recent, 3h, 6h, 24h, 1w), the same chart the dashboard shows.
@@ -14,6 +12,8 @@ An opt-in **Show Ping Chart** switch for [Uptime Kuma](https://github.com/louisl
 **Asked for in** [uptime-kuma #637](https://github.com/louislam/uptime-kuma/issues/637).
 
 ## Install
+
+**Runs on macOS.** Its checks need a browser, so they do not run on a Mac: ModJolt adds the mod and marks it NOT CHECKED ON THIS MAC. It also runs on Linux. Checked on Debian, in a virtual machine. Needs a C/C++ compiler and Python 3 for its native sqlite3 build (Debian/Ubuntu: `sudo apt install build-essential python3`); without one the install stops.
 
 **1.** Once, in Claude Code:
 
