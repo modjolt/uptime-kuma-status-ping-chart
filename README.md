@@ -11,6 +11,8 @@
 
 An opt-in **Show Ping Chart** switch for [Uptime Kuma](https://github.com/louislam/uptime-kuma) **2.5.13** status pages: visitors can open each monitor's response-time chart (Recent, 3h, 6h, 24h, 1w), the same chart the dashboard shows.
 
+**Asked for in** [uptime-kuma #637](https://github.com/louislam/uptime-kuma/issues/637).
+
 ## Install
 
 **1.** Once, in Claude Code:
